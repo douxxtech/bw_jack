@@ -10,6 +10,7 @@
 !/.gitignore
 !/.goreleaser.yaml
 !/go.mod
+!/go.sum
 !/LICENSE
 !/README.md
 !/talkie_broadcast.png
