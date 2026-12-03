@@ -1,3 +1,4 @@
+// Package parser provides simple CLI parsing helpers using the builtin flag package.
 package parser
 
 import (
@@ -7,15 +8,18 @@ import (
 	"strings"
 )
 
+// ParsedFlags represents the information the user passed to the program.
 type ParsedFlags struct {
-	Audio     string
-	Rate      uint
-	Channels  uint
-	Loop      bool
-	Raw       bool
-	ListCards bool
+	Audio     string // Path to the audio file, or "-" to read from stdin.
+	Rate      uint   // Sample rate in Hz (stdin/raw only).
+	Channels  uint   // Channel count.
+	Loop      bool   // Whether to loop the file indefinitely.
+	Raw       bool   // Whether the file is raw S16LE PCM.
+	ListCards bool   // Whether to list ALSA cards and exit.
 }
 
+// ParseFlags returns a ParsedFlags instance pointer with the settings the user provided.
+// error is not nil if the program should display the error, usage help, and exit with code 2.
 func ParseFlags() (*ParsedFlags, error) {
 	var parsed ParsedFlags
 
@@ -28,7 +32,7 @@ func ParseFlags() (*ParsedFlags, error) {
 
 	flag.CommandLine.Parse(filterArgs(os.Args[1:]))
 
-	if parsed.Audio == "" {
+	if parsed.Audio == "" && !parsed.ListCards {
 		return nil, errors.New("-audio is not provided.")
 	}
 

@@ -1,3 +1,31 @@
+/*
+bw_jack plays audio to a specific ALSA interface.
+By default, it searches for the 'bcm2835 Headphones' card and plays on it.
+If 'bcm2835 Headphones' is not available on the system, it defaults to the card with ID 0.
+
+bw_jack is built to be used as a [BotWave backend], even if that also allows manual CLI usage.
+
+Usage:
+
+	bw_jack -audio <file|-> [-rate N] [-channels N] [-loop] [-raw] [-list]
+
+The flags are:
+
+	-audio string
+	      Audio file to play, or '-' to read from stdin
+	-channels uint
+	      Channel count (default 2)
+	-list
+	      List available ALSA cards and exit
+	-loop
+	      Loop the file indefinitely
+	-rate uint
+	      Sample rate (stdin/raw only) (default 48000)
+	-raw
+	      Treat file as raw S16LE PCM
+
+[BotWave backend]: https://github.com/dpipstudio/botwave/wiki/Integrating-custom-backends
+*/
 package main
 
 import (

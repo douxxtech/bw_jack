@@ -1,3 +1,4 @@
+// Package logger provides a charmbracelet logger with some styling presets.
 package logger
 
 import (
@@ -7,6 +8,7 @@ import (
 	"charm.land/log/v2"
 )
 
+// GetLogger returns a [log.Logger] pointer with some additional styling.
 func GetLogger() *log.Logger {
 	var logger *log.Logger = log.NewWithOptions(os.Stderr, log.Options{
 		Level:           log.InfoLevel,

@@ -1,3 +1,4 @@
+// Package alsa provides helper functions to work with the system ALSA.
 package alsa
 
 import (
@@ -9,23 +10,30 @@ import (
 	"github.com/gen2brain/alsa"
 )
 
-// TODO: switch hw: for plughw:. Not done because the current alsa lib doesnt support it :-:
+// TODO(douxxtech): switch hw: for plughw:. Not done because the current alsa lib doesnt support it :-:
+
+// Defaults used when picking and opening the ALSA device.
 const (
 	DEVICE_NAME = "bcm2835 Headphones"
 	FALLBACK    = "hw:0,0"
 	PERIOD_SIZE = 4096
 )
 
+// AlsaConfig holds everything needed to open a device and play audio on it.
+// It embeds the parsed flags, so their fields can be used directly (cfg.Rate).
 type AlsaConfig struct {
 	Device string
 	parser.ParsedFlags
 }
 
+// AlsaCard represents a short reformatted version of [alsa.SoundCard] with the values used by the program.
 type AlsaCard struct {
 	ID   int
 	Name string
 }
 
+// FindAlsaDevice returns a string representing the full ALSA name of the device to stream audio to.
+// It takes a log parameter to provide additional information to the user.
 func FindAlsaDevice(log *log.Logger) (string, error) {
 	var cards, err = GetCards()
 	if err != nil {
@@ -50,6 +58,7 @@ func FindAlsaDevice(log *log.Logger) (string, error) {
 	return name, nil
 }
 
+// GetCards returns a slice of AlsaCard corresponding to the available ALSA cards on the system.
 func GetCards() ([]AlsaCard, error) {
 	var cards []AlsaCard
 
@@ -76,6 +85,8 @@ func GetCards() ([]AlsaCard, error) {
 	return cards, nil
 }
 
+// OpenDevice opens the device specified in cfg and returns a pointer to an alsa.PCM instance.
+// This function can only be called once and the PCM has to be closed afterwards using CloseDevice(pcm).
 func OpenDevice(cfg *AlsaConfig) (*alsa.PCM, error) {
 	config := alsa.Config{
 		PeriodSize:  PERIOD_SIZE,
@@ -93,6 +104,7 @@ func OpenDevice(cfg *AlsaConfig) (*alsa.PCM, error) {
 	return pcm, nil
 }
 
+// CloseDevice drains the buffer of the given pcm and closes it.
 func CloseDevice(pcm *alsa.PCM) {
 	pcm.Drain()
 	pcm.Close()

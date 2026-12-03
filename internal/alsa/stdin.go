@@ -7,7 +7,10 @@ import (
 	"os"
 )
 
-func FromStdin(ctx context.Context, c chan AlsaMessage, cfg *AlsaConfig) {
+// FromStdin sends the stdin PCM stream to the ALSA device specified by cfg.
+// It sends progress and errors via c and closes it when playback ends, fails or ctx is cancelled.
+// This function is meant to be used in a separate goroutine.
+func FromStdin(ctx context.Context, c chan<- AlsaMessage, cfg *AlsaConfig) {
 	defer close(c)
 
 	buf := make([]byte, 4096)

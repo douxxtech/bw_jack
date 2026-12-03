@@ -9,12 +9,16 @@ import (
 	"github.com/youpy/go-wav"
 )
 
-func FromFile(context context.Context, channel chan AlsaMessage, cfg *AlsaConfig) {
-	defer close(channel)
+// FromFile streams the content of a file on the disk to the ALSA device specified by cfg.
+// It sends progress and errors via c and closes it when playback ends, fails or ctx is cancelled.
+// For WAV files, it overwrites cfg.Rate with the sample rate of the file.
+// This function is meant to be used in a separate goroutine.
+func FromFile(ctx context.Context, c chan<- AlsaMessage, cfg *AlsaConfig) {
+	defer close(c)
 
 	file, err := os.Open(cfg.Audio)
 	if err != nil {
-		channel <- AlsaMessage{
+		c <- AlsaMessage{
 			Err:      fmt.Errorf("Failed to open audio file: %v", err.Error()),
 			ExitCode: 1,
 		}
@@ -23,18 +27,18 @@ func FromFile(context context.Context, channel chan AlsaMessage, cfg *AlsaConfig
 
 	defer file.Close()
 
-	channel <- AlsaMessage{
+	c <- AlsaMessage{
 		Log: fmt.Sprintf("Playing %v to %v...", cfg.Audio, cfg.Device),
 	}
 
 	if cfg.Raw {
-		fromRawFile(context, channel, file, cfg)
+		fromRawFile(ctx, c, file, cfg)
 	} else {
-		fromWavFile(context, channel, file, cfg)
+		fromWavFile(ctx, c, file, cfg)
 	}
 }
 
-func fromWavFile(ctx context.Context, c chan AlsaMessage, file *os.File, cfg *AlsaConfig) {
+func fromWavFile(ctx context.Context, c chan<- AlsaMessage, file *os.File, cfg *AlsaConfig) {
 	format, err := wav.NewReader(file).Format()
 	if err != nil {
 		c <- AlsaMessage{
@@ -131,7 +135,7 @@ func fromWavFile(ctx context.Context, c chan AlsaMessage, file *os.File, cfg *Al
 	}
 }
 
-func fromRawFile(ctx context.Context, c chan AlsaMessage, file *os.File, cfg *AlsaConfig) {
+func fromRawFile(ctx context.Context, c chan<- AlsaMessage, file *os.File, cfg *AlsaConfig) {
 	buf := make([]byte, 4096)
 
 	pcm, err := OpenDevice(cfg)
@@ -156,10 +160,8 @@ func fromRawFile(ctx context.Context, c chan AlsaMessage, file *os.File, cfg *Al
 		}
 
 		if cfg.Loop {
-			if cfg.Loop {
-				c <- AlsaMessage{
-					Log: fmt.Sprintf("Loop #%v", loop),
-				}
+			c <- AlsaMessage{
+				Log: fmt.Sprintf("Loop #%v", loop),
 			}
 		}
 
