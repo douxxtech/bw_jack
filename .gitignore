@@ -1,0 +1,12 @@
+# whitelist
+*
+
+!/cmd/
+!/cmd/**
+!/internal/
+!/internal/**
+!/.gitignore
+!/go.mod
+!/LICENSE
+!/README.md
+!/talkie_broadcast.png
