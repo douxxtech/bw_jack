@@ -123,7 +123,7 @@ func run() int {
 func printUsage() {
 	var cmd = os.Args[0]
 
-	fmt.Printf("Usage: %v -audio <file|-> [-rate N] [-channels N] [-loop] [-raw] [-list]", cmd)
+	fmt.Printf("Usage: %v -audio <file|-> [-card CARD] [-rate N] [-channels N] [-loop] [-raw] [-list]", cmd)
 }
 
 func displayCards() int {
