@@ -11,6 +11,7 @@ import (
 // ParsedFlags represents the information the user passed to the program.
 type ParsedFlags struct {
 	Audio     string // Path to the audio file, or "-" to read from stdin.
+	CardName  string // The ALSA card name to use instead of the default.
 	Rate      uint   // Sample rate in Hz (stdin/raw only).
 	Channels  uint   // Channel count.
 	Loop      bool   // Whether to loop the file indefinitely.
@@ -26,6 +27,7 @@ func ParseFlags() (*ParsedFlags, error) {
 	var parsed ParsedFlags
 
 	flag.StringVar(&parsed.Audio, "audio", "", "Audio file to play, or '-' to read from stdin")
+	flag.StringVar(&parsed.CardName, "card", "", "ALSA card name to use (default 'bcm2835 Headphones' / '0')")
 	flag.UintVar(&parsed.Rate, "rate", 48000, "Sample rate (stdin/raw only)")
 	flag.UintVar(&parsed.Channels, "channels", 2, "Channel count")
 	flag.BoolVar(&parsed.Loop, "loop", false, "Loop the file indefinitely")

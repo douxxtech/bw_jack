@@ -13,6 +13,8 @@ The flags are:
 
 	-audio string
 	      Audio file to play, or '-' to read from stdin
+	-card string
+		  ALSA card name to use (default 'bcm2835 Headphones' / '0')
 	-channels uint
 	      Channel count (default 2)
 	-list
@@ -33,6 +35,7 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
+	"strconv"
 	"syscall"
 
 	"github.com/douxxtech/bw_jack/internal/alsa"
@@ -60,10 +63,27 @@ func run() int {
 		return displayCards()
 	}
 
-	device, err := alsa.FindAlsaDevice(log)
-	if err != nil {
-		log.Error("An error occurred while trying to find an ALSA device: " + err.Error() + "\n")
-		return 1
+	var device string
+	if parsed.CardName == "" {
+		device, err = alsa.FindAlsaDevice(log)
+		if err != nil {
+			log.Error("An error occurred while trying to find an ALSA device: " + err.Error() + "\n")
+			return 1
+		}
+	} else {
+		cards, _ := alsa.GetCards()
+
+		for _, card := range cards {
+			if card.Name == parsed.CardName {
+				device = "hw:" + strconv.Itoa(card.ID) + ",0"
+			}
+		}
+	}
+
+	if device == "" {
+		log.Errorf("ALSA card '%v' not found", parsed.CardName)
+		log.Info("Use '-list' to list all available cards")
+		return 2
 	}
 
 	config := alsa.AlsaConfig{

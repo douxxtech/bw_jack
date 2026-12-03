@@ -31,7 +31,7 @@ tar -xzf bw_jack_<arch>.tar.gz
 
 ### Building from source
 
-You only need a recent [Go toolchain](https://go.dev/dl/) (see `go.mod` for the version):
+You only need a recent [Go toolchain](https://go.dev/dl/) (version 1.27):
 
 ```bash
 CGO_ENABLED=0 go build -trimpath -o bw_jack ./cmd/bw_jack
@@ -83,7 +83,7 @@ start <any audio file>
 While `bw_jack` is typically invoked by BotWave automatically, you can also run it standalone:
 
 ```bash
-bw_jack -audio <file|-> [-rate N] [-channels N] [-loop] [-raw] [-list]
+bw_jack -audio <file|-> [-card NAME] [-rate N] [-channels N] [-loop] [-raw] [-list]
 ```
 
 ### Arguments
@@ -91,6 +91,7 @@ bw_jack -audio <file|-> [-rate N] [-channels N] [-loop] [-raw] [-list]
 | Flag | Default | Description |
 | --- | --- | --- |
 | `-audio <path>` | *(required, unless `-list`)* | Audio file to play, or `-` to read from stdin |
+| `-card NAME` | `bcm2835 Headphones`, then `hw:0,0` | Name of the ALSA card to play on (as shown by `-list`) |
 | `-rate N` | `48000` | Sample rate (stdin/raw mode only, WAV files use their own rate) |
 | `-channels N` | `2` | Channel count |
 | `-loop` | off | Loop the file indefinitely |
@@ -116,6 +117,9 @@ bw_jack -audio <file|-> [-rate N] [-channels N] [-loop] [-raw] [-list]
 # List the ALSA cards (to check that your sound card is detected)
 ./bw_jack -list
 
+# Play on a specific sound card (name as shown by -list)
+./bw_jack -audio track.wav -card "USB Audio Device"
+
 # Play any format by streaming raw PCM from stdin (e.g. from ffmpeg)
 ffmpeg -i input.mp3 -f s16le -ar 48000 -ac 2 - | ./bw_jack -audio -
 ```
@@ -123,12 +127,19 @@ ffmpeg -i input.mp3 -f s16le -ar 48000 -ac 2 - | ./bw_jack -audio -
 
 ## Hardware Device Targeting
 
+By default:
+
 - Automatically detects the `bcm2835 Headphones` card by name.
 - Falls back to `hw:0,0` if the headphone card is not found.
 
-Run `bw_jack -list` to see the cards ALSA exposes on your system.
+To use a different sound card, run `bw_jack -list` to see the cards ALSA exposes on your system, then pass its name with `-card`:
 
-To target a different sound card, change the `DeviceName` constant at the top of `internal/alsa/alsa.go` and rebuild. You can also adjust `Fallback` if needed.
+```bash
+./bw_jack -audio track.wav -card "<card name>"
+```
+
+> [!NOTE]
+> The name must match exactly. If the card isn't found, `bw_jack` exits with an error instead of falling back to `hw:0,0`.
 
 ## License
 
