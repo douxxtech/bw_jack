@@ -19,7 +19,9 @@ type ParsedFlags struct {
 }
 
 // ParseFlags returns a ParsedFlags instance pointer with the settings the user provided.
-// error is not nil if the program should display the error, usage help, and exit with code 2.
+// It registers the flags on the global [flag.CommandLine], so it can only be called once.
+// Unknown flags and positional arguments are silently ignored, and -audio is required unless -list is set.
+// The returned error is non-nil if the program should display the error, usage help, and exit with code 2.
 func ParseFlags() (*ParsedFlags, error) {
 	var parsed ParsedFlags
 
@@ -33,7 +35,7 @@ func ParseFlags() (*ParsedFlags, error) {
 	flag.CommandLine.Parse(filterArgs(os.Args[1:]))
 
 	if parsed.Audio == "" && !parsed.ListCards {
-		return nil, errors.New("-audio is not provided.")
+		return nil, errors.New("-audio is not provided")
 	}
 
 	return &parsed, nil

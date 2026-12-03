@@ -19,7 +19,7 @@ func FromStdin(ctx context.Context, c chan<- AlsaMessage, cfg *AlsaConfig) {
 	pcm, err := OpenDevice(cfg)
 	if err != nil {
 		c <- AlsaMessage{
-			Err:      fmt.Errorf("Failed to open ALSA device: %v", err.Error()),
+			Err:      fmt.Errorf("failed to open ALSA device: %v", err.Error()),
 			ExitCode: 1,
 		}
 		return

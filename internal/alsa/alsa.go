@@ -14,9 +14,9 @@ import (
 
 // Defaults used when picking and opening the ALSA device.
 const (
-	DEVICE_NAME = "bcm2835 Headphones"
-	FALLBACK    = "hw:0,0"
-	PERIOD_SIZE = 4096
+	DeviceName = "bcm2835 Headphones"
+	Fallback   = "hw:0,0"
+	PeriodSize = 4096
 )
 
 // AlsaConfig holds everything needed to open a device and play audio on it.
@@ -33,8 +33,8 @@ type AlsaCard struct {
 }
 
 // FindAlsaDevice returns a string representing the full ALSA name of the device to stream audio to.
-// It takes a log parameter to provide additional information to the user.
-func FindAlsaDevice(log *log.Logger) (string, error) {
+// It takes a logger parameter to provide additional information to the user.
+func FindAlsaDevice(logger *log.Logger) (string, error) {
 	var cards, err = GetCards()
 	if err != nil {
 		return "", err
@@ -43,16 +43,16 @@ func FindAlsaDevice(log *log.Logger) (string, error) {
 	var name string
 
 	for _, card := range cards {
-		if card.Name == DEVICE_NAME {
+		if card.Name == DeviceName {
 			name = "hw:" + strconv.Itoa(card.ID) + ",0"
-			log.Infof("Found ALSA device '%v' at card %v\n", DEVICE_NAME, card.ID)
+			logger.Infof("Found ALSA device '%v' at card %v\n", DeviceName, card.ID)
 			break
 		}
 	}
 
 	if name == "" {
-		log.Warnf("Device '%v' not found, falling back to %v", DEVICE_NAME, FALLBACK)
-		name = FALLBACK
+		logger.Warnf("Device '%v' not found, falling back to %v", DeviceName, Fallback)
+		name = Fallback
 	}
 
 	return name, nil
@@ -85,11 +85,11 @@ func GetCards() ([]AlsaCard, error) {
 	return cards, nil
 }
 
-// OpenDevice opens the device specified in cfg and returns a pointer to an alsa.PCM instance.
-// This function can only be called once and the PCM has to be closed afterwards using CloseDevice(pcm).
+// OpenDevice opens the device specified in cfg and returns a pointer to an [alsa.PCM] instance.
+// This function can only be called once and the PCM has to be closed afterwards using [CloseDevice].
 func OpenDevice(cfg *AlsaConfig) (*alsa.PCM, error) {
 	config := alsa.Config{
-		PeriodSize:  PERIOD_SIZE,
+		PeriodSize:  PeriodSize,
 		PeriodCount: 4,
 		Channels:    uint32(cfg.Channels),
 		Rate:        uint32(cfg.Rate),
@@ -98,7 +98,7 @@ func OpenDevice(cfg *AlsaConfig) (*alsa.PCM, error) {
 
 	pcm, err := alsa.PcmOpenByName(cfg.Device, alsa.PCM_OUT, &config)
 	if err != nil {
-		return &alsa.PCM{}, err
+		return nil, err
 	}
 
 	return pcm, nil

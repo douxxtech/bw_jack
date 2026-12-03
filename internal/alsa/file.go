@@ -19,7 +19,7 @@ func FromFile(ctx context.Context, c chan<- AlsaMessage, cfg *AlsaConfig) {
 	file, err := os.Open(cfg.Audio)
 	if err != nil {
 		c <- AlsaMessage{
-			Err:      fmt.Errorf("Failed to open audio file: %v", err.Error()),
+			Err:      fmt.Errorf("failed to open audio file: %v", err.Error()),
 			ExitCode: 1,
 		}
 		return
@@ -42,7 +42,7 @@ func fromWavFile(ctx context.Context, c chan<- AlsaMessage, file *os.File, cfg *
 	format, err := wav.NewReader(file).Format()
 	if err != nil {
 		c <- AlsaMessage{
-			Err:      fmt.Errorf("Not a valid wav file: %w", err),
+			Err:      fmt.Errorf("not a valid wav file: %w", err),
 			ExitCode: 1,
 		}
 		return
@@ -50,7 +50,7 @@ func fromWavFile(ctx context.Context, c chan<- AlsaMessage, file *os.File, cfg *
 
 	if format.NumChannels > 2 || format.BitsPerSample != 16 {
 		c <- AlsaMessage{
-			Err:      fmt.Errorf("Unsupported wav: %v channels, %v bits (need mono/stereo 16 bit)", format.NumChannels, format.BitsPerSample),
+			Err:      fmt.Errorf("unsupported wav: %v channels, %v bits (need mono/stereo 16 bit)", format.NumChannels, format.BitsPerSample),
 			ExitCode: 1,
 		}
 		return
@@ -61,7 +61,7 @@ func fromWavFile(ctx context.Context, c chan<- AlsaMessage, file *os.File, cfg *
 	pcm, err := OpenDevice(cfg)
 	if err != nil {
 		c <- AlsaMessage{
-			Err:      fmt.Errorf("Failed to open ALSA device: %v", err.Error()),
+			Err:      fmt.Errorf("failed to open ALSA device: %v", err.Error()),
 			ExitCode: 1,
 		}
 		return
@@ -141,7 +141,7 @@ func fromRawFile(ctx context.Context, c chan<- AlsaMessage, file *os.File, cfg *
 	pcm, err := OpenDevice(cfg)
 	if err != nil {
 		c <- AlsaMessage{
-			Err:      fmt.Errorf("Failed to open ALSA device: %v", err.Error()),
+			Err:      fmt.Errorf("failed to open ALSA device: %v", err.Error()),
 			ExitCode: 1,
 		}
 		return
