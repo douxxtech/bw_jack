@@ -1,11 +1,14 @@
 # whitelist
 *
 
+!/.github/
+!/.github/**
 !/cmd/
 !/cmd/**
 !/internal/
 !/internal/**
 !/.gitignore
+!/.goreleaser.yaml
 !/go.mod
 !/LICENSE
 !/README.md
